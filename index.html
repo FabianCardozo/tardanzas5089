@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Tardanzas - Colegio Secundario N° 5089</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+            color: #1f2937;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+        }
+        input, select, textarea {
+            border-radius: 0.5rem;
+            border: 1px solid #d1d5db; /* Borde gris sutil */
+            padding: 0.75rem;
+            transition: all 0.2s;
+            background-color: #f9fafb;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+            max-width: 100%;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3b82f6; /* Borde azul al enfocar */
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        /* Estilo de los botones */
+        .btn-win11 {
+            border-radius: 0.5rem;
+            font-weight: 600;
+            padding: 0.75rem 2rem;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            background-color: #0078d4;
+            color: white;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-win11:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+            background-color: #0056b3;
+        }
+        .btn-win11::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 150%;
+            height: 150%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.5s ease-out;
+            transform: translate(-50%, -50%) rotate(45deg);
+        }
+        .btn-win11:hover::before {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn-win11-secondary {
+            background-color: #e5e7eb;
+            color: #1f2937;
+        }
+        .btn-win11-secondary:hover {
+            background-color: #d1d5db;
+        }
+        
+        .text-win11-blue {
+            color: #0078d4;
+        }
+        .bg-win11-blue {
+            background-color: #0078d4;
+            color: white;
+        }
+        .tab-btn {
+            padding: 1rem 1.5rem;
+            border-bottom: 3px solid transparent;
+            font-weight: 600;
+            transition: all 0.2s;
+            color: #4b5563;
+        }
+        .tab-btn:hover {
+            border-bottom-color: #e5e7eb;
+        }
+        .tab-btn.active {
+            border-bottom-color: #0078d4;
+            color: #0078d4;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .warning-url {
+            color: #0078d4;
+            text-decoration: underline;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .third-lateness-warning {
+            font-weight: bold;
+            color: #ef4444;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #1f2937;
+        }
+        
+        /* Estilo de la tabla */
+        table thead tr th {
+            background-color: #0078d4;
+            color: white;
+            border-color: #0056b3;
+        }
+        table tbody tr td {
+            border-color: #d1d5db;
+        }
+
+        /* Colores de fila según tardanzas */
+        .bg-2-lateness {
+            background-color: #fefcbf; /* yellow-100 */
+        }
+        .bg-3-lateness {
+            background-color: #fce7f3; /* pink-100 */
+        }
+        .bg-4-lateness {
+            background-color: #fee2e2; /* red-100 */
+        }
+
+        /* Estilo de firmas */
+        .signature-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            width: 100%;
+            margin-top: 5rem;
+            padding: 0 4rem; /* 10 spaces approx */
+        }
+        .signature-block {
+            text-align: center;
+        }
+        .signature-block:first-child {
+            margin-right: 2rem;
+        }
+        .signature-block:last-child {
+            margin-left: 2rem;
+        }
+        
+        #registration-form-section .form-title {
+            background-color: #0078d4;
+            color: white;
+            padding: 1rem;
+            border-radius: 0.75rem 0.75rem 0 0;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* Estilo para convertir texto a mayúsculas */
+        #apellido, #nombre {
+            text-transform: uppercase;
+        }
+
+        /* Contenedor de gráficos */
+        .chart-container {
+            position: relative;
+            height: 300px; /* Tamaño fijo para proyección 16:9 */
+            width: 533px; /* 16:9 ratio (533 = 300 * 16/9) */
+            margin: 0 auto;
+        }
+        
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #notification-tab-content, #notification-tab-content * {
+                visibility: visible;
+            }
+            #notification-tab-content {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 2rem;
+                font-size: 1rem;
+            }
+            #notification-tab-content h1, #notification-tab-content h2 {
+                text-align: center;
+                color: black;
+            }
+            #notification-tab-content p {
+                line-height: 1.5;
+            }
+            .btn-win11, .btn-win11-secondary {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="container">
+        <h1 class="text-4xl font-extrabold text-center mb-2 text-win11-blue">Colegio Secundario N° 5089 Bachiller</h1>
+        <h2 class="text-2xl font-bold text-center mb-6 text-win11-blue">Registro de Tardanzas</h2>
+        
+        <!-- Pestañas de navegación -->
+        <div class="flex border-b border-gray-200 mb-6">
+            <button id="register-tab-btn" class="tab-btn active">Registro</button>
+            <button id="notification-tab-btn" class="tab-btn">Notificación</button>
+            <button id="ranking-tab-btn" class="tab-btn">Ranking de Tardanzas</button>
+            <button id="charts-tab-btn" class="tab-btn">Gráficos</button>
+        </div>
+
+        <!-- Contenido de la Pestaña de Registro -->
+        <div id="register-tab-content" class="tab-content active">
+            <p class="text-center text-gray-600 mb-8"><strong>Horario de Ingreso: Mañana: 07:45. Tarde: 14:00. Tolerancia: 10 minutos.</strong></p>
+
+            <!-- Formulario de Registro -->
+            <div id="registration-form-section" class="bg-gray-100 p-6 rounded-xl border border-gray-200">
+                <div class="form-title mb-6 rounded-lg shadow-sm">
+                    Registro de Tardanzas
+                </div>
+                <form id="latenessForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="col-span-1">
+                        <label for="apellido" class="block form-label mb-1">Apellido del Estudiante</label>
+                        <input type="text" id="apellido" name="apellido" class="w-full md:w-64" placeholder="Ej: PÉREZ" required>
+                    </div>
+                    <div class="col-span-1">
+                        <label for="nombre" class="block form-label mb-1">Nombre del Estudiante</label>
+                        <input type="text" id="nombre" name="nombre" class="w-full md:w-64" placeholder="Ej: JUAN" required>
+                    </div>
+                    <div class="col-span-1">
+                        <label for="turno" class="block form-label mb-1">Turno</label>
+                        <select id="turno" name="turno" class="w-full md:w-64" required>
+                            <option value="">Seleccione un turno</option>
+                            <option value="Mañana">Mañana</option>
+                            <option value="Tarde">Tarde</option>
+                        </select>
+                    </div>
+                    <div class="col-span-1">
+                        <label for="preceptor" class="block form-label mb-1">Preceptor/a</label>
+                        <select id="preceptor" name="preceptor" class="w-full md:w-64" required>
+                            <option value="">Seleccione un Preceptor/a</option>
+                        </select>
+                    </div>
+                    <div class="col-span-1">
+                        <label for="curso" class="block form-label mb-1">Curso</label>
+                        <select id="curso" name="curso" class="w-full md:w-64" required>
+                            <option value="">Seleccione un curso</option>
+                            <option value="Primer Año">Primer Año</option>
+                            <option value="Segundo Año">Segundo Año</option>
+                            <option value="Tercer Año">Tercer Año</option>
+                            <option value="Cuarto Año">Cuarto Año</option>
+                            <option value="Quinto Año">Quinto Año</option>
+                        </select>
+                    </div>
+                    <div class="col-span-1">
+                        <label for="division" class="block form-label mb-1">División</label>
+                        <select id="division" name="division" class="w-full md:w-64" required>
+                            <option value="">Seleccione una división</option>
+                            <option value="Primera">Primera</option>
+                            <option value="Segunda">Segunda</option>
+                            <option value="Tercera">Tercera</option>
+                        </select>
+                    </div>
+                    <div class="col-span-full">
+                        <label for="motivo" class="block form-label mb-1">Motivo de la tardanza</label>
+                        <textarea id="motivo" name="motivo" rows="3" class="w-full" placeholder="Ej: Problemas de transporte, cita médica" required></textarea>
+                    </div>
+                    <div class="col-span-1">
+                        <label for="uniforme" class="block form-label mb-1">Asiste con Uniforme</label>
+                        <select id="uniforme" name="uniforme" class="w-full md:w-64" required>
+                            <option value="Sí">Sí</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div class="col-span-1 hidden" id="uniformeMotivoDiv">
+                        <label for="uniformeMotivo" class="block form-label mb-1">Motivo sin uniforme</label>
+                        <textarea id="uniformeMotivo" name="uniformeMotivo" rows="1" class="w-full md:w-64" placeholder="Motivo de no uso de uniforme"></textarea>
+                    </div>
+                    <div class="col-span-1">
+                        <label for="accesorios" class="block form-label mb-1">Asiste con accesorios</label>
+                        <select id="accesorios" name="accesorios" class="w-full md:w-64" required>
+                            <option value="Ninguno">Ninguno</option>
+                            <option value="Aros">Aros</option>
+                            <option value="Piercing">Piercing</option>
+                            <option value="Gorra">Gorra</option>
+                            <option value="Celular">Celular</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    <div class="col-span-full flex justify-end gap-4 mt-4">
+                        <button type="submit" class="btn-win11">
+                            Registrar Tardanza
+                        </button>
+                        <button type="button" id="clearDataBtn" class="btn-win11 btn-win11-secondary">
+                            Limpiar Datos
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Tabla de Registros -->
+            <div class="mt-10 overflow-x-auto">
+                <h2 class="text-2xl font-bold text-win11-blue mb-4">Registros de Tardanzas</h2>
+                <table class="w-full border-collapse rounded-lg">
+                    <thead>
+                        <tr class="bg-win11-blue text-left">
+                            <th class="p-3 border-b">Apellido y Nombres</th>
+                            <th class="p-3 border-b">Curso</th>
+                            <th class="p-3 border-b">Fecha</th>
+                            <th class="p-3 border-b">Hora</th>
+                            <th class="p-3 border-b">Preceptor/a</th>
+                            <th class="p-3 border-b text-center">Tardanzas</th>
+                        </tr>
+                    </thead>
+                    <tbody id="latenessTableBody" class="bg-white">
+                        <!-- Filas de datos se insertarán aquí con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Contenido de la Pestaña de Notificación -->
+        <div id="notification-tab-content" class="tab-content">
+            <h2 class="text-2xl font-bold text-center text-win11-blue mb-4">Notificación para Padres</h2>
+            <div id="printable-note">
+                <h1 class="text-xl font-bold mb-2 text-center text-win11-blue">Colegio Secundario N° 5089 Bachiller</h1>
+                <h2 class="text-lg font-semibold mb-2 text-center text-win11-blue">Notificación de Tardanza</h2>
+                <p class="mb-4 text-center text-gray-700 font-medium"><span id="notification-location-date"></span></p>
+
+                <p class="mb-4">Estimados padres/tutores de <strong id="studentName"></strong>:</p>
+                <p class="mb-4">El Departamento de Preceptoría de este establecimiento, a cargo del/la preceptor/a <strong id="preceptorName"></strong>, se dirige a ustedes para notificar la <strong><span id="latenessCountText"></span> tardanza</strong> registrada de su hijo/a, estudiante de <strong id="studentCourse"></strong>, división <strong id="studentDivision"></strong>, turno <strong id="studentShift"></strong>.</p>
+                <p class="mb-4">De acuerdo con las normas de convivencia y el compromiso firmado al momento de la inscripción, el horario de ingreso debe ser respetado. El horario de entrada es <strong>07:45</strong> para el turno mañana y <strong>14:00</strong> para el turno tarde, con una tolerancia de <strong>10 minutos</strong>. Esta tardanza se suma a los registros anteriores:</p>
+                <ul id="latenessList" class="list-disc list-inside mb-4">
+                    <!-- Las tardanzas se insertarán aquí -->
+                </ul>
+                <div id="uniforme-info" class="mb-2 hidden">
+                    <p class="font-bold">Información Adicional:</p>
+                    <p>- Asiste sin uniforme debido a: <strong id="uniformeMotivoText"></strong></p>
+                </div>
+                <div id="accesorios-info" class="mb-2 hidden">
+                    <p>- Asiste con accesorios: <strong id="accesoriosText"></strong></p>
+                </div>
+
+                <p class="mb-4">Por cada tardanza se contabiliza media falta (1/2), de manera que dos tardanzas equivalen a una falta (1). Les recordamos que al acumular 15 inasistencias (computando las tardanzas), el/la estudiante queda libre y deberá gestionar su reincorporación al establecimiento.</p>
+                <p class="mb-6">Esta situación es motivo de preocupación, ya que las llegadas tarde impactan negativamente en el proceso de aprendizaje y en la formación de hábitos de responsabilidad. Les instamos cordialmente a dialogar con su hijo/a para que comprenda la importancia de ser puntual y cumpla con los horarios establecidos por la institución.</p>
+                
+                <div class="signature-container">
+                    <div class="signature-block">
+                        <p class="font-bold">____________________________</p>
+                        <p>Firma del/la Preceptor/a</p>
+                        <p><strong id="preceptorSignatureName"></strong></p>
+                    </div>
+                    <div class="signature-block">
+                        <p class="font-bold">____________________________</p>
+                        <p>Firma del Director/a</p>
+                        <p><strong>Prof. Sandra Zelaya</strong></p>
+                    </div>
+                </div>
+            </div>
+            <div class="flex flex-col md:flex-row justify-center mt-6 gap-4">
+                <button id="printDownloadBtn" class="btn-win11">
+                    Imprimir/Descargar PDF
+                </button>
+            </div>
+        </div>
+
+        <!-- Contenido de la Pestaña de Ranking -->
+        <div id="ranking-tab-content" class="tab-content">
+            <h2 class="text-2xl font-bold text-center text-win11-blue mb-4">Ranking de Tardanzas</h2>
+            <p class="text-center text-gray-600 mb-6">Lista ordenada de estudiantes por número de tardanzas (de mayor a menor).</p>
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse rounded-lg">
+                    <thead>
+                        <tr class="bg-win11-blue text-left">
+                            <th class="p-3 border-b">Estudiante</th>
+                            <th class="p-3 border-b text-center">Total de Tardanzas</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rankingTableBody" class="bg-white">
+                        <!-- Las filas se insertarán aquí con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Contenido de la Pestaña de Gráficos -->
+        <div id="charts-tab-content" class="tab-content">
+            <h2 class="text-2xl font-bold text-center text-win11-blue mb-4">Gráficos de Tardanzas</h2>
+            <div class="flex flex-col md:flex-row justify-center items-center gap-4 mb-6">
+                <div>
+                    <label for="startDate" class="form-label">Desde:</label>
+                    <input type="date" id="startDate" class="rounded-lg p-2 border border-gray-300">
+                </div>
+                <div>
+                    <label for="endDate" class="form-label">Hasta:</label>
+                    <input type="date" id="endDate" class="rounded-lg p-2 border border-gray-300">
+                </div>
+                <button id="updateChartsBtn" class="btn-win11 mt-4 md:mt-0">Actualizar Gráficos</button>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                    <h3 class="text-lg font-semibold text-center mb-4">Cantidad de Tardanzas por Estudiante</h3>
+                    <div class="chart-container">
+                        <canvas id="studentChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                    <h3 class="text-lg font-semibold text-center mb-4">Cantidad de Tardanzas por Curso</h3>
+                    <div class="chart-container">
+                        <canvas id="courseChart"></canvas>
+                    </div>
+                </div>
+                <div class="lg:col-span-2 bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                    <h3 class="text-lg font-semibold text-center mb-4">Motivos de Tardanza</h3>
+                    <div class="chart-container">
+                        <canvas id="motivoChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const latenessForm = document.getElementById('latenessForm');
+            const latenessTableBody = document.getElementById('latenessTableBody');
+            const clearDataBtn = document.getElementById('clearDataBtn');
+            const uniformeSelect = document.getElementById('uniforme');
+            const uniformeMotivoDiv = document.getElementById('uniformeMotivoDiv');
+            const registerTabBtn = document.getElementById('register-tab-btn');
+            const notificationTabBtn = document.getElementById('notification-tab-btn');
+            const rankingTabBtn = document.getElementById('ranking-tab-btn');
+            const chartsTabBtn = document.getElementById('charts-tab-btn');
+            const registerTabContent = document.getElementById('register-tab-content');
+            const notificationTabContent = document.getElementById('notification-tab-content');
+            const rankingTabContent = document.getElementById('ranking-tab-content');
+            const chartsTabContent = document.getElementById('charts-tab-content');
+            const printDownloadBtn = document.getElementById('printDownloadBtn');
+            const studentNameSpan = document.getElementById('studentName');
+            const studentCourseSpan = document.getElementById('studentCourse');
+            const studentDivisionSpan = document.getElementById('studentDivision');
+            const studentShiftSpan = document.getElementById('studentShift');
+            const latenessCountText = document.getElementById('latenessCountText');
+            const latenessList = document.getElementById('latenessList');
+            const notificationLocationDateSpan = document.getElementById('notification-location-date');
+            const preceptorNameSpan = document.getElementById('preceptorName');
+            const preceptorSignatureNameSpan = document.getElementById('preceptorSignatureName');
+            const uniformeInfoDiv = document.getElementById('uniforme-info');
+            const uniformeMotivoText = document.getElementById('uniformeMotivoText');
+            const accesoriosInfoDiv = document.getElementById('accesorios-info');
+            const accesoriosText = document.getElementById('accesoriosText');
+            const rankingTableBody = document.getElementById('rankingTableBody');
+
+            // Nuevos elementos para preceptor y gráficos
+            const turnoSelect = document.getElementById('turno');
+            const preceptorSelect = document.getElementById('preceptor');
+            const startDateInput = document.getElementById('startDate');
+            const endDateInput = document.getElementById('endDate');
+            const updateChartsBtn = document.getElementById('updateChartsBtn');
+
+            const preceptoresManana = ["Fabian Cabello", "Gabriel García", "Silvana Carrizo", "Isabel Estrada"];
+            const preceptoresTarde = ["Marta Chacón", "Elisa Quinteros", "Roberto Cañizares", "Sandra Cruz"];
+            let studentChartInstance, courseChartInstance, motivoChartInstance;
+
+            // Lógica para actualizar el menú de preceptor
+            const updatePreceptorOptions = () => {
+                preceptorSelect.innerHTML = '<option value="">Seleccione un Preceptor/a</option>';
+                const selectedTurno = turnoSelect.value;
+                let preceptores = [];
+                if (selectedTurno === 'Mañana') {
+                    preceptores = preceptoresManana;
+                } else if (selectedTurno === 'Tarde') {
+                    preceptores = preceptoresTarde;
+                }
+
+                preceptores.forEach(nombre => {
+                    const option = document.createElement('option');
+                    option.value = nombre;
+                    option.textContent = nombre;
+                    preceptorSelect.appendChild(option);
+                });
+            };
+
+            // Evento para cambiar opciones del preceptor
+            turnoSelect.addEventListener('change', updatePreceptorOptions);
+
+            // Mapeo para el formato de curso
+            const cursoMap = {
+                'Primer Año': '1',
+                'Segundo Año': '2',
+                'Tercer Año': '3',
+                'Cuarto Año': '4',
+                'Quinto Año': '5'
+            };
+            const divisionMap = {
+                'Primera': '1',
+                'Segunda': '2',
+                'Tercera': '3'
+            };
+            const turnoMap = {
+                'Mañana': 'TM',
+                'Tarde': 'TT'
+            };
+            const currentYear = new Date().getFullYear() % 100;
+
+            // Cargar datos del localStorage
+            let allLatenessData = JSON.parse(localStorage.getItem('latenessData')) || [];
+
+            // Función para mostrar una alerta temporal
+            const showCustomAlert = (message, type) => {
+                const alert = document.createElement('div');
+                alert.textContent = message;
+                document.body.appendChild(alert);
+
+                if (type === 'success') {
+                    alert.className = 'absolute top-4 right-4 p-4 rounded-lg shadow-lg bg-green-500 text-white z-50';
+                } else if (type === 'warning') {
+                    alert.className = 'absolute top-4 right-4 p-4 rounded-lg shadow-lg bg-yellow-500 text-white z-50';
+                } else if (type === 'error') {
+                    alert.className = 'absolute top-4 right-4 p-4 rounded-lg shadow-lg bg-red-500 text-white z-50';
+                }
+
+                setTimeout(() => {
+                    alert.remove();
+                }, 4000);
+            };
+
+            // Función para cambiar de pestaña
+            const switchTab = (tabName) => {
+                const tabs = [registerTabBtn, notificationTabBtn, rankingTabBtn, chartsTabBtn];
+                const contents = [registerTabContent, notificationTabContent, rankingTabContent, chartsTabContent];
+
+                tabs.forEach(tab => tab.classList.remove('active'));
+                contents.forEach(content => content.classList.remove('active'));
+
+                if (tabName === 'register') {
+                    registerTabContent.classList.add('active');
+                    registerTabBtn.classList.add('active');
+                } else if (tabName === 'notification') {
+                    notificationTabContent.classList.add('active');
+                    notificationTabBtn.classList.add('active');
+                } else if (tabName === 'ranking') {
+                    rankingTabContent.classList.add('active');
+                    rankingTabBtn.classList.add('active');
+                    renderRankingTable();
+                } else if (tabName === 'charts') {
+                    chartsTabContent.classList.add('active');
+                    chartsTabBtn.classList.add('active');
+                    renderCharts();
+                }
+            };
+            
+            // Función para contar las tardanzas de un estudiante
+            const countLateness = (studentKey) => {
+                const studentLateness = allLatenessData.filter(d => d.key === studentKey && d.esTardanza);
+                return studentLateness.length;
+            };
+
+            // Función para renderizar la tabla con los datos actuales
+            const renderTable = () => {
+                latenessTableBody.innerHTML = '';
+                const studentKeys = [...new Set(allLatenessData.map(d => d.key))];
+                
+                const groupedData = studentKeys.map(key => {
+                    const studentRecords = allLatenessData.filter(d => d.key === key);
+                    const lastRecord = studentRecords.sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
+                    const latenessCount = countLateness(key);
+                    return {
+                        ...lastRecord,
+                        latenessCount
+                    };
+                }).sort((a, b) => b.latenessCount - a.latenessCount); // Sort by lateness count descending
+                
+                groupedData.forEach(data => {
+                    const row = document.createElement('tr');
+                    const latenessCount = data.latenessCount;
+                    const canNotify = latenessCount > 0 && latenessCount % 2 === 0;
+                    
+                    let rowClass = 'hover:bg-gray-50 transition-colors';
+                    if (latenessCount >= 4) {
+                        rowClass = 'bg-red-100 hover:bg-red-200 transition-colors';
+                    } else if (latenessCount === 3) {
+                        rowClass = 'bg-pink-100 hover:bg-pink-200 transition-colors';
+                    } else if (latenessCount === 2) {
+                        rowClass = 'bg-yellow-100 hover:bg-yellow-200 transition-colors';
+                    }
+                    row.className = rowClass;
+
+                    const latenessCellContent = canNotify
+                        ? `<span class="third-lateness-warning">${latenessCount}</span><br><a href="#" class="warning-url" data-key="${data.key}">Notificar</a>`
+                        : latenessCount;
+
+                    const formattedCourse = `${cursoMap[data.curso]}${divisionMap[data.division]}${turnoMap[data.turno]}${currentYear}`;
+
+                    row.innerHTML = `
+                        <td class="p-3 border-b border-gray-300">${data.apellido}, ${data.nombre}</td>
+                        <td class="p-3 border-b border-gray-300">${formattedCourse}</td>
+                        <td class="p-3 border-b border-gray-300 text-sm text-gray-500">${data.fecha}</td>
+                        <td class="p-3 border-b border-gray-300">${data.horarioIngreso}</td>
+                        <td class="p-3 border-b border-gray-300">${data.preceptor}</td>
+                        <td class="p-3 border-b border-gray-300 text-center">${latenessCellContent}</td>
+                    `;
+                    latenessTableBody.appendChild(row);
+                });
+            };
+
+            // Función para renderizar el ranking
+            const renderRankingTable = () => {
+                rankingTableBody.innerHTML = '';
+                const studentLatenessCounts = {};
+                allLatenessData.forEach(d => {
+                    if (d.esTardanza) {
+                        if (!studentLatenessCounts[d.key]) {
+                            studentLatenessCounts[d.key] = {
+                                nombreCompleto: `${d.apellido}, ${d.nombre}`,
+                                count: 0
+                            };
+                        }
+                        studentLatenessCounts[d.key].count++;
+                    }
+                });
+
+                const sortedStudents = Object.values(studentLatenessCounts).sort((a, b) => b.count - a.count);
+
+                sortedStudents.forEach(student => {
+                    const row = document.createElement('tr');
+                    row.className = 'hover:bg-gray-50 transition-colors';
+                    row.innerHTML = `
+                        <td class="p-3 border-b border-gray-300">${student.nombreCompleto}</td>
+                        <td class="p-3 border-b border-gray-300 text-center">${student.count}</td>
+                    `;
+                    rankingTableBody.appendChild(row);
+                });
+            };
+
+            // Función para generar la nota imprimible
+            const populateNotificationNote = (studentKey) => {
+                const studentData = allLatenessData.filter(d => d.key === studentKey && d.esTardanza);
+                studentData.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+                
+                const latenessCount = studentData.length;
+                const studentDetails = studentData[0];
+                
+                studentNameSpan.textContent = `${studentDetails.apellido}, ${studentDetails.nombre}`;
+                studentCourseSpan.textContent = studentDetails.curso;
+                studentDivisionSpan.textContent = studentDetails.division;
+                studentShiftSpan.textContent = studentDetails.turno;
+                latenessCountText.textContent = latenessCount;
+                preceptorNameSpan.textContent = studentDetails.preceptor;
+                preceptorSignatureNameSpan.textContent = studentDetails.preceptor;
+
+                // Información de uniforme y accesorios
+                if (studentDetails.uniforme === 'No') {
+                    uniformeInfoDiv.classList.remove('hidden');
+                    uniformeMotivoText.textContent = studentDetails.uniformeMotivo || 'No especificado';
+                } else {
+                    uniformeInfoDiv.classList.add('hidden');
+                }
+                
+                if (studentDetails.accesorios !== 'Ninguno') {
+                    accesoriosInfoDiv.classList.remove('hidden');
+                    accesoriosText.textContent = studentDetails.accesorios;
+                } else {
+                    accesoriosInfoDiv.classList.add('hidden');
+                }
+
+                const now = new Date();
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                const dateString = now.toLocaleDateString('es-AR', options);
+                const capitalizedDateString = dateString.charAt(0).toUpperCase() + dateString.slice(1);
+                notificationLocationDateSpan.textContent = `Orán, ${capitalizedDateString}`;
+
+                latenessList.innerHTML = '';
+                studentData.forEach(tardanza => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `- <strong>Fecha: ${tardanza.fecha}, Hora: ${tardanza.horarioIngreso}, Motivo: ${tardanza.motivo}</strong>`;
+                    latenessList.appendChild(li);
+                });
+                
+                switchTab('notification');
+            };
+
+            // Lógica de Gráficos
+            const renderCharts = () => {
+                const startDate = startDateInput.value ? new Date(startDateInput.value) : new Date(0);
+                const endDate = endDateInput.value ? new Date(endDateInput.value) : new Date();
+                
+                const filteredData = allLatenessData.filter(d => {
+                    const recordDate = new Date(d.timestamp);
+                    return recordDate >= startDate && recordDate <= endDate;
+                });
+                
+                // Paleta de colores vibrantes para los gráficos circulares
+                const vibrantColors = [
+                    '#4285F4', // Azul Google
+                    '#EA4335', // Rojo Google
+                    '#FBBC05', // Amarillo Google
+                    '#34A853', // Verde Google
+                    '#6A1B9A', // Púrpura oscuro
+                    '#FF5722', // Naranja
+                    '#00BCD4', // Cian
+                    '#E91E63', // Rosado
+                    '#2196F3', // Azul claro
+                    '#FFC107', // Ámbar
+                    '#8BC34A', // Verde lima
+                    '#009688', // Verde azulado
+                    '#9C27B0', // Púrpura
+                    '#FF9800', // Naranja claro
+                    '#03A9F4', // Azul cielo
+                    '#FFEB3B'  // Amarillo
+                ];
+
+                // Función para obtener una paleta de colores para el gráfico de barras
+                const getBarColors = (count) => {
+                    const colors = [
+                        '#1D4ED8', // Azul oscuro
+                        '#DC2626', // Rojo
+                        '#F59E0B', // Amarillo
+                        '#059669', // Verde oscuro
+                        '#8B5CF6', // Púrpura
+                        '#EC4899', // Rosa
+                        '#14B8A6', // Cian
+                        '#F97316', // Naranja
+                        '#6B7280'  // Gris
+                    ];
+                    let colorArray = [];
+                    for(let i = 0; i < count; i++) {
+                        colorArray.push(colors[i % colors.length]);
+                    }
+                    return colorArray;
+                };
+
+                // Chart 1: Tardanzas por Estudiante (Gráfico de Barras)
+                const studentLatenessCounts = {};
+                filteredData.forEach(d => {
+                    if (d.esTardanza) {
+                        const studentFullName = `${d.nombre} ${d.apellido}`;
+                        studentLatenessCounts[studentFullName] = (studentLatenessCounts[studentFullName] || 0) + 1;
+                    }
+                });
+                const sortedStudents = Object.entries(studentLatenessCounts).sort(([, countA], [, countB]) => countB - countA);
+                const studentLabels = sortedStudents.map(([name]) => name);
+                const studentData = sortedStudents.map(([, count]) => count);
+                
+                if (studentChartInstance) studentChartInstance.destroy();
+                studentChartInstance = new Chart(document.getElementById('studentChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: studentLabels,
+                        datasets: [{
+                            label: 'Cantidad de Tardanzas',
+                            data: studentData,
+                            backgroundColor: getBarColors(studentLabels.length), // Usar paleta de colores para las barras
+                            borderColor: getBarColors(studentLabels.length),
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, stepSize: 1 }
+                        }
+                    }
+                });
+
+                // Chart 2: Tardanzas por Curso (Gráfico Circular)
+                const courseLatenessCounts = {};
+                filteredData.forEach(d => {
+                    if (d.esTardanza) {
+                        courseLatenessCounts[d.curso] = (courseLatenessCounts[d.curso] || 0) + 1;
+                    }
+                });
+                const courseLabels = Object.keys(courseLatenessCounts);
+                const courseData = Object.values(courseLatenessCounts);
+
+                if (courseChartInstance) courseChartInstance.destroy();
+                courseChartInstance = new Chart(document.getElementById('courseChart'), {
+                    type: 'pie',
+                    data: {
+                        labels: courseLabels,
+                        datasets: [{
+                            label: 'Tardanzas por Curso',
+                            data: courseData,
+                            backgroundColor: vibrantColors.slice(0, courseLabels.length),
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right', // Leyenda a la derecha
+                                labels: {
+                                    boxWidth: 20
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // Chart 3: Motivos de Tardanza (Gráfico de Rosquilla)
+                const motivoCounts = {};
+                filteredData.forEach(d => {
+                    if (d.esTardanza) {
+                        const motivo = d.motivo.toLowerCase();
+                        motivoCounts[motivo] = (motivoCounts[motivo] || 0) + 1;
+                    }
+                });
+                const motivoLabels = Object.keys(motivoCounts);
+                const motivoData = Object.values(motivoCounts);
+
+                if (motivoChartInstance) motivoChartInstance.destroy();
+                motivoChartInstance = new Chart(document.getElementById('motivoChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: motivoLabels,
+                        datasets: [{
+                            label: 'Motivos de Tardanza',
+                            data: motivoData,
+                            backgroundColor: vibrantColors.slice(0, motivoLabels.length),
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right', // Leyenda a la derecha
+                                labels: {
+                                    boxWidth: 20
+                                }
+                            }
+                        }
+                    }
+                });
+            };
+
+            // Manejar el envío del formulario
+            latenessForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+
+                const nombre = document.getElementById('nombre').value.trim().toUpperCase();
+                const apellido = document.getElementById('apellido').value.trim().toUpperCase();
+                const turno = document.getElementById('turno').value;
+                const preceptor = document.getElementById('preceptor').value;
+                const curso = document.getElementById('curso').value;
+                const division = document.getElementById('division').value;
+                const motivo = document.getElementById('motivo').value.trim();
+                const uniforme = uniformeSelect.value;
+                const uniformeMotivo = document.getElementById('uniformeMotivo').value.trim();
+                const accesorios = document.getElementById('accesorios').value;
+
+                const now = new Date();
+                const horarioIngreso = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                
+                let LATE_THRESHOLD_MINUTES;
+                if (turno === 'Mañana') {
+                    LATE_THRESHOLD_MINUTES = 7 * 60 + 45 + 10; // 7:55 AM
+                } else if (turno === 'Tarde') {
+                    LATE_THRESHOLD_MINUTES = 14 * 60 + 10; // 14:10 PM
+                } else {
+                    showCustomAlert('Por favor, seleccione un turno.', 'error');
+                    return;
+                }
+                
+                const [hour, minute] = horarioIngreso.split(':').map(Number);
+                const arrivalMinutes = hour * 60 + minute;
+                
+                const dateString = now.toLocaleDateString('es-AR');
+                const timestamp = now.getTime();
+
+                const studentKey = `${apellido}-${nombre}-${curso}-${division}`.toLowerCase();
+                const esTardanza = arrivalMinutes > LATE_THRESHOLD_MINUTES;
+
+                if (!esTardanza) {
+                    showCustomAlert('La hora de ingreso está dentro del rango de tolerancia. No es necesario registrar la tardanza.', 'warning');
+                    return;
+                }
+                
+                const newRecord = {
+                    nombre,
+                    apellido,
+                    turno,
+                    preceptor,
+                    curso,
+                    division,
+                    horarioIngreso,
+                    motivo,
+                    uniforme,
+                    uniformeMotivo,
+                    accesorios,
+                    fecha: dateString,
+                    timestamp: timestamp,
+                    key: studentKey,
+                    esTardanza: esTardanza
+                };
+
+                allLatenessData.push(newRecord);
+                localStorage.setItem('latenessData', JSON.stringify(allLatenessData));
+                renderTable();
+                latenessForm.reset();
+                uniformeMotivoDiv.classList.add('hidden');
+                updatePreceptorOptions(); // Reset the preceptor dropdown
+                showCustomAlert('Tardanza registrada exitosamente.', 'success');
+            });
+
+            // Manejar el botón para limpiar datos
+            clearDataBtn.addEventListener('click', () => {
+                if (confirm('¿Estás seguro de que deseas eliminar todos los registros de tardanzas? Esta acción no se puede deshacer.')) {
+                    localStorage.removeItem('latenessData');
+                    allLatenessData = [];
+                    renderTable();
+                    switchTab('register');
+                    showCustomAlert('Todos los registros han sido eliminados.', 'success');
+                }
+            });
+            
+            // Mostrar/Ocultar el campo de motivo del uniforme
+            uniformeSelect.addEventListener('change', (e) => {
+                if (e.target.value === 'No') {
+                    uniformeMotivoDiv.classList.remove('hidden');
+                } else {
+                    uniformeMotivoDiv.classList.add('hidden');
+                    document.getElementById('uniformeMotivo').value = '';
+                }
+            });
+
+            // Manejar el clic en el enlace de la tabla
+            latenessTableBody.addEventListener('click', (e) => {
+                if (e.target.classList.contains('warning-url')) {
+                    e.preventDefault();
+                    const studentKey = e.target.getAttribute('data-key');
+                    populateNotificationNote(studentKey);
+                }
+            });
+            
+            // Manejar el botón de impresión/descarga
+            printDownloadBtn.addEventListener('click', () => {
+                window.print();
+            });
+
+            // Manejar el cambio de pestañas
+            registerTabBtn.addEventListener('click', () => switchTab('register'));
+            notificationTabBtn.addEventListener('click', () => switchTab('notification'));
+            rankingTabBtn.addEventListener('click', () => switchTab('ranking'));
+            chartsTabBtn.addEventListener('click', () => switchTab('charts'));
+
+            // Manejar el botón de actualización de gráficos
+            updateChartsBtn.addEventListener('click', renderCharts);
+
+            // Escuchar el input para convertir a mayúsculas
+            document.getElementById('apellido').addEventListener('input', (e) => {
+                e.target.value = e.target.value.toUpperCase();
+            });
+            document.getElementById('nombre').addEventListener('input', (e) => {
+                e.target.value = e.target.value.toUpperCase();
+            });
+
+            // Renderizar la tabla y las opciones de preceptor al cargar la página
+            renderTable();
+            updatePreceptorOptions();
+        });
+    </script>
+</body>
+</html>
